@@ -2,6 +2,17 @@
 
 Offline library for a USB drive. A native Windows program (Qt Quick), no browser and no web server.
 
+## Download
+**[Get the ready-made program for Windows](https://github.com/salahdinmouk-source/rainy-day/releases/latest)** (Windows 10 or 11, 64-bit)
+
+1. Unzip the `Rainy Day` folder to a USB drive or your PC. For all the books, the drive needs 40 GB free and must be exFAT or NTFS.
+2. Double-click `Get the books` and choose how much you want: 1.2, 14 or 37 GB. It needs the internet this once.
+3. Double-click `Rainy Day`. From then on it works without internet, on any Windows PC you plug the drive into.
+
+If Windows shows a blue "Windows protected your PC" box, choose More info, then Run anyway: the program is not signed.
+Works without a doctor or a network, but does not replace either: when help can be reached, call it first.
+
+## What is in this repository
     rainyday/core     the library without any window: books, search, ranking, manuals index, ML answers
     rainyday/reader   turns book pages into blocks, and draws PDF manuals
     rainyday/ui       the bridge to the window, picture sources, and qml/ with every screen
@@ -9,8 +20,10 @@ Offline library for a USB drive. A native Windows program (Qt Quick), no browser
     tools             its own Python, the packing recipe, icon and font makers
     tools/make_words.py   rebuilds the word list for typing mistakes; run it after adding books
     build.cmd         makes dist\Rainy Day, which goes next to the "library" folder on the drive
+    download          what the ready-made zip adds: "Get the books", the read-me and the licences
+    tools/make_download.py   makes that zip, after build.cmd
 
-## Setting it up
+## Building it yourself
 The books and the Python it runs on are not in this repository.
 
 1. Unpack the Windows embeddable package of Python 3.13 (64-bit) into `tools\python`, and add the lines `Lib\site-packages` and `..` to `python313._pth`.

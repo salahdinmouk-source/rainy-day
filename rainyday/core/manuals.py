@@ -60,7 +60,11 @@ def build(folder, index, say=print):
             if not name.endswith(".zim") or name[:-4] in done or name.startswith(("wikipedia", "mdwiki")) or "stackexchange" in name:
                 continue
             file = os.path.join(folder, name)
-            book = Book(file)
+            try:
+                book = Book(file)
+            except Exception as problem:  # a damaged file must not keep the others from being done
+                say(f"{name}: could not be opened, {problem}")
+                continue
             titles = manual_titles(book)
             jobs = [(file, p, *titles.get(os.path.basename(p), ("", ""))) for p in pdf_paths(book)]
             pages_in = scans = unreadable = 0

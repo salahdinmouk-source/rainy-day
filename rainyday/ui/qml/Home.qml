@@ -185,7 +185,7 @@ Item {
             Column {
                 visible: app.ready && !app.books.length; width: parent.width; topPadding: 10; spacing: 8
                 Say { width: parent.width; wrapMode: Text.Wrap; color: Theme.alert; text: "No books were found." }
-                Say { width: parent.width; wrapMode: Text.Wrap; text: "The books belong in this folder, next to the program:\n" + app.folder }
+                Say { width: parent.width; wrapMode: Text.Wrap; text: "Close this and double-click \"Get the books\", in the same folder as the program.\n\nBooks you already have (.zim files) belong here:\n" + app.folder }
             }
 
             // shortcuts

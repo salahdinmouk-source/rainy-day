@@ -1,0 +1,52 @@
+RAINY DAY
+An offline library: medicine, water, food, growing, building, repair, survival
+and Wikipedia. It can live on a USB drive and runs on any Windows PC.
+
+
+FIRST TIME (Windows 10 or 11, 64-bit; needs the internet once)
+1. Unzip the whole "Rainy Day" folder to where it should live: a USB drive or this PC.
+   For all the books, the drive needs 40 GB free and must be exFAT or NTFS, not FAT32.
+2. Double-click "Get the books" and choose 1, 2 or 3.
+   You can stop at any time. Open it again to carry on.
+3. Double-click "Rainy Day".
+
+After that, no internet and no browser are needed, and nothing is installed.
+On another PC: plug in the drive, open this folder and double-click "Rainy Day".
+
+If Windows shows a blue "Windows protected your PC" box: More info > Run anyway.
+Some work and school PCs do not allow programs from a USB drive.
+
+
+SEARCH AND ASK
+Search works on every PC.
+Ask needs an ML program running on the same PC. LM Studio works, with its local server on.
+The ML model can be wrong. Open the source it names before acting on it, above all for medicine.
+
+
+SAVING
+Press Save to keep a whole article, or the manual page you are on.
+Select text with the mouse and press Highlight to keep just that. It stays marked on the page.
+Everything you keep is under Saved on the first screen, and is stored in this folder (data\saved.json).
+
+
+KEYS
+Ctrl S          save the open page
+Ctrl H          highlight the selected text
+Ctrl C          copy the selected text
+Ctrl F          find words on the open page or in the open manual
+Ctrl + and -    larger or smaller reading text (Ctrl 0 puts it back)
+Esc             go back
+F11             full screen
+
+
+MAC, LINUX, ANDROID
+The program is for Windows. The "library" folder holds standard .zim files, which the free
+Kiwix app (kiwix.org) can open. Install Kiwix while you still have internet.
+
+
+GOOD TO KNOW
+- This is not a doctor. When help can be reached, call it first.
+- Keep "Rainy Day", "program", "library" and "data" together in the same folder.
+- To add more books, put other .zim files from library.kiwix.org in the "library" folder.
+- Free for anyone to use. The licences of the parts inside are in "licences".
+- Drives fail. Keep a copy of this whole folder on a second one.
