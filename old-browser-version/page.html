@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainy Day</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23bfb2a2' d='M0 0h9v9H0z'/%3E%3Cpath fill='%231a1310' d='M3 1h3v1H3zM2 2h1v1H2zM5 2h2v1H5zM1 3h1v3H1zM4 3h2v1H4zM7 3h1v3H7zM3 4h2v1H3zM3 5h1v1H3zM2 6h1v1H2zM5 6h2v1H5zM3 7h3v1H3z'/%3E%3C/svg%3E">
+<script>
+  (function () { var t; try { t = localStorage.boxTheme } catch (e) {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") })()
+</script>
+<style>
+  /* One squared typeface, small blocks for pictures and amounts, dots for every divider, faint squared paper behind.
+     A solid block always means "press this" or "this one is on". Pink is only for emergencies and trouble. */
+  @font-face { font-family: Box; src: url(/app/box.ttf) } @font-face { font-family: Box; font-weight: 700; src: url(/app/box-bold.ttf) }
+  :root { --paper: #bfb2a2; --ink: #1a1310; --soft: #463d34; --line: rgb(70 55 40 / .07); --cell: #1a1310; --peak: #1a1310; --mark: #a39584; --alert: #860a2e; --glow: 0 0 .55em rgb(255 243 222 / .75); --halo: rgb(255 243 222 / .7); --scan: rgb(60 42 25 / .07); --edge: rgb(60 42 25 / .24); --band: rgb(255 246 230 / .16); color-scheme: light }
+  [data-theme=dark] { --paper: #050505; --ink: #e8e6e1; --soft: #a5a29c; --line: rgb(255 255 255 / .055); --cell: #55534f; --peak: #e8e6e1; --mark: #3c3a37; --alert: #ff3d74; --glow: 0 0 .5em rgb(232 230 225 / .38), 0 0 1.4em rgb(232 230 225 / .16); --halo: rgb(232 230 225 / .3); --scan: rgb(0 0 0 / .24); --edge: rgb(0 0 0 / .45); --band: rgb(232 230 225 / .035); color-scheme: dark }
+  * { box-sizing: border-box }
+  html, body { height: 100% }
+  html { scrollbar-color: var(--soft) var(--paper) }
+  body { margin: 0; text-shadow: var(--glow); color: var(--ink); font: 16px/1.6 Box, Consolas, "DejaVu Sans Mono", monospace;
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 24px 24px, var(--paper) }
+  button, textarea { font: inherit; color: inherit; border-radius: 0 }
+  button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left }
+  a { color: inherit; text-underline-offset: .22em }
+  h1, h2, p { margin: 0 } h2 { font-size: 1rem; font-weight: 400 }
+  :focus-visible:not(textarea) { outline: 2px solid var(--ink); outline-offset: 3px }
+  [hidden] { display: none !important }
+  .wrap { max-width: 73rem; margin: 0 auto; padding: 1.2rem 1.5rem 5rem }
+  header, h2, .key, .topic, .rows, .shelf, .group, .stage, .note.up, .theme, #where { text-transform: uppercase }
+  .note { color: var(--soft); font-size: .875rem } .bad, .alert { color: var(--alert) }
+
+  /* dividers are rows of dots */
+  .dots { position: relative; padding-top: 1.9rem; margin-top: 1.7rem }
+  .dots::before, header::before, header::after, .bar::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: radial-gradient(circle, var(--ink) 1.35px, transparent 1.75px) -4.6px 0 / 12px 3px repeat-x }
+  header { position: relative; display: flex; align-items: center; gap: .4rem 1.1rem; padding: .75rem 0; flex-wrap: wrap }
+  header::after, .bar::after { top: auto; bottom: 0 }
+  .home { font-weight: 700; text-transform: inherit } #state { flex: 1; display: flex; flex-wrap: wrap; gap: 0 1.1rem }
+  #state span::before { content: "•"; margin-right: 1.1rem }
+  .theme { display: flex } .theme b { font-weight: 400; padding: .15rem .6rem; border: 1px solid var(--ink) } .theme b + b { border-left: 0 }
+  .theme[aria-checked=true] b + b, .theme[aria-checked=false] b:first-child { background: var(--ink); color: var(--paper) }
+
+  /* pictures: one grid drawing, used large and small */
+  .art { display: block; width: 100%; fill: var(--ink) } .art .d { opacity: .8 } .art .o { fill: none; stroke: var(--ink); stroke-width: .1 }
+
+  .build > rect { transform-box: fill-box; transform-origin: center; animation: build .3s steps(3, jump-start) backwards; animation-delay: var(--t) } @keyframes build { from { transform: scale(0) } }
+  /* an old TV screen: scan lines, darker towards the edges, one slow band of light, and a glow around whatever is lit */
+  #crt { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden;
+    background: radial-gradient(ellipse at center, transparent 74%, var(--edge) 120%) }
+  #crt::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 32vh; background: linear-gradient(transparent, var(--band), transparent); animation: band 9s linear infinite } @keyframes band { from { transform: translateY(-32vh) } to { transform: translateY(100vh) } }
+  #crt::before { content: ""; position: absolute; inset: calc(var(--every, 3px) * -1) 0 0; background: repeating-linear-gradient(var(--scan) 0 var(--on, 1px), transparent var(--on, 1px) var(--every, 3px)); animation: crawl .8s steps(var(--dots, 3)) infinite, hum 5s ease-in-out infinite }
+  @keyframes crawl { to { transform: translateY(var(--every, 3px)) } } @keyframes hum { 50% { opacity: .72 } }
+  .reading #crt { opacity: .55 } .reading #crt::before { animation: none } .reading #crt::after { display: none }
+  #big { container-type: inline-size } .orb { position: relative; height: 100cqw } .orb pre { position: absolute; inset: 0; margin: 0; font: 700 calc(100cqw / 36)/1 Box, Consolas, monospace } .orb pre:first-child { opacity: .5; font-weight: 400 } .orb pre:last-child { text-shadow: .6px 0 rgb(255 45 105 / .45), -.6px 0 rgb(40 190 255 / .45), var(--glow) }
+  #big .art { width: 76%; margin: 12%; filter: drop-shadow(0 0 5px var(--halo)) } .key.go, .topic[aria-pressed=true], .theme[aria-checked=true] b + b, .theme[aria-checked=false] b:first-child { box-shadow: 0 0 14px var(--halo) } .g i.end { box-shadow: 0 0 6px var(--halo) }
+  h1 { text-shadow: .7px 0 rgb(255 45 105 / .4), -.7px 0 rgb(40 190 255 / .35), var(--glow) }
+  /* a title settling: the real words stay in place, unseen, while the moving copy sits exactly on top */
+  [data-fx] { position: relative; color: transparent !important; text-decoration-color: transparent !important; text-shadow: none } [data-fx]::after { content: attr(data-fx); text-shadow: var(--glow); position: absolute; inset: 0; color: var(--ink) }
+
+  .hero { display: grid; grid-template-columns: 20rem 1fr; gap: 2.8rem; align-items: center; padding: 1.4rem 0 0 }
+  .short .hero { display: block; padding: 1.6rem 0 0 } .short #big, .short h1 { display: none }
+  h1 { font-size: 2.1rem; line-height: 1.2; letter-spacing: -.015em; font-weight: 400; margin-bottom: 1.5rem; text-wrap: balance }
+  form { display: grid; grid-template-columns: 1fr auto auto; gap: .75rem }
+  .field { display: flex; border: 2px solid var(--ink); padding: .8rem 1rem } .field:focus-within { box-shadow: inset 0 0 0 1px var(--ink) }
+  .field::before { content: ">"; margin-right: .7rem; font-size: 1.15rem; line-height: 1.5 }
+  textarea { flex: 1; min-width: 0; display: block; border: 0; padding: 0; background: none; outline: 0; resize: none; font-size: 1.15rem; line-height: 1.5; max-height: 11rem; overflow: hidden }
+  textarea::placeholder { color: var(--soft); opacity: 1; white-space: nowrap }
+  .key { border: 2px solid var(--ink); padding: .5rem 1.4rem; text-align: center }
+  .key.go, .key:hover { background: var(--ink); color: var(--paper) } .key.go:hover, .key:active { background: var(--soft); color: var(--paper) }
+  .key:disabled { border-style: dashed; border-color: var(--soft); color: var(--soft); background: none; cursor: default }
+  #ai { grid-column: 1 / -1 } #ai:empty { display: none }
+
+  /* topics, like the three times of day on a forecast */
+  #filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.2rem, 1fr)); gap: .4rem }
+  .topic { position: relative; padding: .7rem .4rem .6rem; text-align: center; font-size: .875rem; line-height: 1.3; display: grid; grid-template-rows: 2.3em auto auto; justify-items: center; align-items: center; gap: .55rem }
+  .topic .art { width: 4rem } .topic span:last-child { color: var(--soft) }
+  .topic + .topic::before { content: ""; position: absolute; left: -.25rem; top: 1.1rem; height: .7rem; width: 2px; background: var(--ink) }
+  .topic:hover { box-shadow: inset 0 0 0 2px var(--ink) }
+  .topic[aria-pressed=true] { background: var(--ink); color: var(--paper) } .topic[aria-pressed=true] span:last-child { color: inherit } .topic[aria-pressed=true] .art { fill: var(--paper) } .topic[aria-pressed=true] .o { stroke: var(--paper) }
+  .short .topic { grid-template-rows: auto; padding: .5rem .4rem } .short .topic .art, .short .topic span:last-child { display: none } .short .topic + .topic::before { top: 30%; height: 40% }
+
+  /* shortcuts */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4.5rem; position: relative }
+  .two.split::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: 1.9rem; bottom: 0; width: 3px; background: radial-gradient(circle, var(--ink) 1.35px, transparent 1.75px) 0 0 / 3px 12px repeat-y }
+  .two h2 { margin-bottom: .5rem; font-weight: 700 }
+  .rows button { display: flex; width: 100%; justify-content: space-between; align-items: center; text-transform: inherit; padding: .5rem .6rem; margin: 0 -.6rem; width: calc(100% + 1.2rem); font-size: 1rem }
+  .rows button::after { content: "→" } .rows button:hover { background: var(--ink); color: var(--paper) }
+
+  /* amounts: a row of blocks between brackets */
+  .g { display: inline-flex; gap: 3px; align-items: center; height: 1.15em } .g::before { content: "[" } .g::after { content: "]" }
+  .g i { width: 8px; height: 1.05em; box-shadow: inset 0 0 0 1px var(--soft); background: linear-gradient(var(--soft), var(--soft)) 50% 50% / 2px 35% no-repeat }
+  .g i.on { background: var(--cell); box-shadow: none } .g i.on.end { background: var(--peak) }
+  .shelf { columns: 2; column-gap: 4.5rem; margin-top: 1.1rem } .shelf.one { columns: 1 }
+  .group { break-inside: avoid; padding-bottom: 1.2rem } .group h2 { color: var(--soft); font-size: .875rem }
+  .book { display: grid; grid-template-columns: 1fr auto 5rem; gap: 0 .9rem; align-items: center; text-decoration: none; padding: .22rem .6rem; margin: 0 -.6rem; font-size: 1rem } .book > :last-child:not(.about) { text-align: right }
+  .book:hover { background: var(--ink); color: var(--paper); --soft: var(--mark); --cell: var(--paper); --peak: var(--paper) }
+  .book .about { grid-column: 1 / -1; text-transform: none; color: var(--soft); font-size: .875rem; padding-bottom: .5rem } .book:hover .about { color: inherit } .book .count { text-align: right }
+
+  /* results and answers: sentences, so ordinary small letters */
+  .column { max-width: 52rem }
+  .result { position: relative; padding: 0 0 1.4rem } .result + .result { padding-top: 1.4rem } .result + .result::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: radial-gradient(circle, var(--soft) 1.1px, transparent 1.5px) -4.9px 0 / 12px 3px repeat-x }
+  .result a { display: block; width: fit-content; font-size: 1.15rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none } .result a:hover { text-decoration: underline; text-decoration-thickness: 2px }
+  .result p { margin-top: .4rem; overflow-wrap: anywhere }
+  mark { background: var(--mark); color: inherit; padding: .05em .15em }
+  .asked { font-size: 1.6rem; line-height: 1.25; margin-bottom: 1.2rem; overflow-wrap: anywhere; text-wrap: balance } section + section .asked { margin-top: 3rem }
+  .stage { display: grid; grid-template-columns: 13rem auto 1fr; gap: 1.2rem; align-items: center; color: var(--soft); padding: .15rem 0 } .stage.now, .stage.done { color: var(--ink) }
+  .stage.now .g i { animation: step 1.2s steps(1) infinite; animation-delay: calc(var(--n) * .12s) } @keyframes step { 0%, 45% { background: var(--peak); box-shadow: none } 46% { background: none } }
+  .stages { margin-bottom: 1.3rem } .looked { margin: 0 0 1.1rem }
+  .answer { overflow-wrap: anywhere; line-height: 1.7 } .answer p, .answer ul, .answer ol { margin: 0 0 .9rem } .answer ol, .answer ul { padding-left: 2.2rem } .answer li { margin: .45rem 0 } .answer h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem }
+  .cite { font-size: .82rem; text-decoration: none; background: var(--ink); color: var(--paper); padding: .08rem .4rem; margin: 0 .1rem } .cite:hover { background: var(--soft) }
+  .sources { padding: 0; list-style: none; margin: 1.3rem 0 0 } .sources li { padding: .22rem 0; font-size: 1rem }
+  .care { margin-top: 1.1rem }
+
+  #reader { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--paper) }
+  .bar { position: relative; display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.2rem .8rem } .bar .key { padding: .25rem 1rem }
+  #where { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  iframe { flex: 1; border: 0; width: 100%; background: var(--paper) }
+  #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); padding: .8rem 1.3rem; max-width: 90vw; background: var(--ink); color: var(--paper) }
+
+  @media (max-width: 62rem) { .hero { grid-template-columns: 14rem 1fr; gap: 1.6rem } h1 { font-size: 1.75rem } .two { gap: 0 3rem } .shelf { columns: 1 } #filters { grid-template-columns: repeat(4, 1fr) } .topic:nth-child(4n+1)::before { display: none } }
+  @media (max-width: 40rem) {
+    .wrap { padding: .8rem 1rem 4rem } .hero { display: block; padding-top: 1.5rem } #big { width: 15rem; margin: -.4rem auto .8rem } h1 { font-size: 1.5rem; margin-bottom: 1.1rem } form { grid-template-columns: 1fr 1fr } .field { grid-column: 1 / -1; padding: .7rem .8rem } textarea, .field::before { font-size: 1rem }
+    #filters { grid-template-columns: repeat(3, 1fr) } .topic { font-size: .74rem } .topic:nth-child(n)::before { display: block } .topic:nth-child(3n+1)::before { display: none } .two { grid-template-columns: 1fr } .two.split::after { display: none } .two section + section { margin-top: 1.6rem }
+    .book { font-size: .8rem; grid-template-columns: 1fr auto 3.9rem; gap: 0 .5rem } .g { gap: 2px } .g i { width: 5px } .stage { grid-template-columns: 11.5rem auto; gap: .8rem; font-size: .9rem } .bar { gap: .8rem; padding: .6rem .8rem .7rem } #state { order: 3; flex-basis: 100%; font-size: .85rem } #state span:first-child::before { display: none } .theme { margin-left: auto }
+  }
+  @media (prefers-contrast: more), (forced-colors: active), print { #crt { display: none } body, h1 { text-shadow: none } }
+  @media (prefers-reduced-motion: reduce) { #crt::after { display: none } #crt::before { animation: none } .stage.now .g i { animation: none } }
+  @media (forced-colors: active) { .g i.on, .topic[aria-pressed=true], .theme[aria-checked=true] b + b, .theme[aria-checked=false] b:first-child { background: Highlight; color: HighlightText; forced-color-adjust: none } }
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+  <header>
+    <button class="home" id="home">Rainy Day</button>
+    <span id="state"></span>
+    <button class="theme" role="switch" aria-label="Dark"><b>Light</b><b>Dark</b></button>
+  </header>
+  <div class="hero">
+    <div id="big"></div>
+    <div>
+      <h1 id="title">What do you need to know?</h1>
+      <form id="form">
+        <label class="field"><textarea id="q" rows="1" aria-label="Search or ask a question" placeholder="Make river water safe to drink" autofocus></textarea></label>
+        <button class="key go" type="submit">Search</button>
+        <button class="key" type="button" id="ask" disabled>Ask</button>
+        <p class="note" id="ai"></p>
+      </form>
+    </div>
+  </div>
+  <div id="filters" class="dots" role="group" aria-label="Where to look"></div>
+  <main id="out" class="dots" aria-live="polite"></main>
+</div>
+<div id="reader" hidden>
+  <div class="bar">
+    <button class="key" id="back">Back</button>
+    <span id="where"></span>
+    <button class="theme" role="switch" aria-label="Dark"><b>Light</b><b>Dark</b></button>
+  </div>
+  <iframe id="frame" title="Library page"></iframe>
+</div>
+<div id="crt" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id), root = document.documentElement
+const TOPICS = { medicine: "Medicine", water: "Water and food", growing: "Growing", building: "Building and power", repair: "Repair and radio", outdoors: "Outdoors", wikipedia: "Wikipedia", other: "My own files" }
+const URGENT = { "Stop heavy bleeding": "control bleeding direct pressure tourniquet", "Treat a burn": "burns first aid", "Splint a broken leg": "splint leg fracture", "Spot dehydration": "signs of dehydration", "Make water safe to drink": "purify drinking water disinfection" }
+const EVERYDAY = { "Build a shelter": "survival shelter", "Start a fire": "fire starting tinder", "Store food for months": "drying preserving food storage", "Grow potatoes": "growing potatoes", "Charge a battery from the sun": "solar panel battery charge controller" }
+let books = [], ai = null, topic = "", terms = [], chat = [], stop = null, turn = 0
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";")
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+
+// ---- pictures, drawn block by block; # is a block, o an empty one. Dots are added in the corners.
+const ART = {
+  "": ["   .  ####     ","    ##   ##  . ","  ##  .   #    "," #   . .   ##  "," #  .  ##  . # ","#  .  ####  . #","# .  ## ##  . #"," # . #   ##  # "," #  . ####  .# ","#  .   ##  . # ","#   .   .  ##  "," ##   . .  #   ","   #    ## # . "," .  ####  ##   ","       .       "],
+  medicine: ["     #####     ","     #   #     ","     #   #     ","     #   #     ","     #   #     ","######   ######","#             #","#             #","#             #","######   ######","     #   #     ","     #   #     ","     #  o#     ","     #  ##     ","     #####     "],
+  water: ["       #       ","      # #      ","      # #      ","     #   #     ","    #     #    ","   #       #   ","  #         #  ","  #         #  ","  #       o #  ","  #       # #  ","  #      #  #  ","   #  o##  #   ","    ##   ##    ","      ###      "],
+  growing: ["  ####         "," #    #        ","#      #  ###  ","#      # #   # "," #     ##     #","  ##   #     # ","    ## #   ##  ","      ####     ","       #       ","       #       ","       #       ","   #### ####   "," ##         ## ","#   o  o  o   #"],
+  building: ["       #       ","      # #  ### ","    ##   ##  # ","   #       # # "," ##         ## ","#             #","###         ###","  #   ###   #  ","  #  #      #  ","  #   ####  #  ","  #      #  #  ","  #     #   #  ","  #    #    #  ","  ###########  "],
+  repair: ["            #  ","           #   ","          #    ","         #     ","###############","#             #","#  ###   o#o  #","# #   #       #","# # # #  ###  #","# #   #       #","#  ###   ###  #","#             #","###############","  ##       ##  "],
+  outdoors: ["       #       ","      ###      ","      # #      ","     #   #     ","     # # #     ","    #  #  #    ","    # # # #    ","   #  # #  #   ","   # #   # #   ","  #  #   #  #  ","  # #     # #  "," #  #     #  # "," # #       # # ","####  o o  ####"],
+  wikipedia: ["     #####     ","   ##  #  ##   ","  #   # #   #  "," #   #   #   # "," ############# ","#    #   #    #","#    #   #    #","###############","#    #   #    #","#    #   #    #"," ############# "," #   #   #   # ","  #   # #   #  ","   ##  #  ##   ","     #####     "],
+  other: ["  ########     ","  #      ##    ","  #      # #   ","  #      ####  ","  #         #  ","  #  #####  #  ","  #         #  ","  #  #####  #  ","  #         #  ","  #  ###oo  #  ","  #         #  ","  ###########  "],
+}
+function art(name) {
+  const rows = ART[name] || ART[""], at = (x, y) => (rows[y] || "")[x] === "#" ? 1 : 0
+  let out = ""
+  for (let y = -1; y <= rows.length; y++) for (let x = -1; x <= 15; x++) {
+    const c = (rows[y] || "")[x]
+    if (c === "#") out += `<rect x="${x + .06}" y="${y + .06}" width=".88" height=".88"/>`
+    else if (c === "o") out += `<rect class="o" x="${x + .14}" y="${y + .14}" width=".72" height=".72"/>`
+    else if (c === ".") out += `<rect class="d" x="${x + .36}" y="${y + .36}" width=".28" height=".28"/>`
+    else if (name && at(x - 1, y) + at(x + 1, y) && at(x, y - 1) + at(x, y + 1)) out += `<rect class="d" x="${x + .36}" y="${y + .36}" width=".28" height=".28"/>`
+  }
+  const s = el("span"); s.innerHTML = `<svg class="art" viewBox="-1 ${-1 - Math.floor((15 - rows.length) / 2)} 17 17" aria-hidden="true">${out}</svg>`; return s.firstChild
+}
+const still = matchMedia("(prefers-reduced-motion: reduce)")
+let drawn = null, settled = false
+function big(name) {
+  if (name === drawn) return
+  drawn = name
+  if (!name) { orb = el("div", { className: "orb", ariaHidden: "true" }, el("pre"), el("pre")); born = performance.now(); $("big").replaceChildren(orb); return flow(true) }
+  const a = art(name)
+  if (!still.matches) {
+    a.classList.add("build")
+    a.querySelectorAll("rect").forEach(b => b.style.setProperty("--t", Math.round(Math.random() * 380) + "ms"))
+  }
+  $("big").replaceChildren(a)
+}
+// The hologram: a skin that never keeps its shape, threads running out of a bright core, and broken rings turning around it.
+// Everything is loose points in space, counted per character; the far side is drawn faintly behind the near side.
+let orb = null, born = 0
+const COLS = 60, ROWS = 36, marks = " ·:+x*#", S = Math.sin, C = Math.cos
+const spread = n => Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [C(a) * r, y, S(a) * r] })
+const SKIN = spread(5200), THREADS = spread(13)
+const swell = (x, y, z, t) => .62 + .27 * S(2.3 * x + 1.4 * y + t * .7 + 1.9 * S(1.8 * z - t * .43)) + .17 * S(3.6 * y - 2.7 * z + t * .95 + S(2.9 * x + t * .3)) + .06 * S(7 * z + 5 * x - t * 1.6)
+function flow(first) {
+  if (!orb || !orb.isConnected || (first !== true && (still.matches || document.hidden || $("main").hidden || $("main").classList.contains("short")))) return
+  const now = performance.now(), t = now / 1000 + 20, open = still.matches ? 1 : 1 - Math.pow(1 - Math.min(1, (now - born) / 1200), 3)
+  const near = new Float32Array(COLS * ROWS), far = new Float32Array(COLS * ROWS), turn = t * .26, ct = C(turn), st = S(turn), lean = .35 + .15 * S(t * .21), cl = C(lean), sl = S(lean)
+  const put = (x, y, z, w, spin = true) => {
+    if (spin) { const a = x * ct + z * st; z = z * ct - x * st; x = a }
+    const b = y * cl - z * sl; z = y * sl + z * cl; y = b
+    const k = open * 2.15 / (2.2 - z * .55), c = Math.round((x * k * .5 / 1.08 + .5) * COLS - .5), r = Math.round((y * k * .5 / 1.08 + .5) * ROWS - .5)
+    if (c >= 0 && c < COLS && r >= 0 && r < ROWS) (z > -.08 ? near : far)[r * COLS + c] += w
+  }
+  // skin: only its ridges show, so it reads as strands instead of a surface
+  for (const [x, y, z] of SKIN) {
+    const ridge = 1 - Math.abs(S(3.1 * x + 2 * S(2.2 * y + t * .5) + 2.4 * z - t * .35)), web = 1 - Math.abs(S(4.2 * y - 2.6 * x + 1.6 * S(2.5 * z - t * .6)))
+    const w = Math.max(ridge, web * .92)
+    if (w > .8) { const r = swell(x, y, z, t); put(x * r, y * r, z * r, (w - .8) * 5.2) }
+  }
+  // threads from the core to the skin, with a pulse travelling along each
+  THREADS.forEach(([x, y, z], i) => {
+    const r = swell(x, y, z, t), pulse = (t * .32 + i * .37) % 1
+    for (let s = .12; s < 1; s += .035) { const b = .2 * S(s * 5 + t * .8 + i) * s * (1 - s) * 3; put((x * s + b * y) * r, (y * s + b * z) * r, (z * s - b * x) * r, Math.abs(s - pulse) < .07 ? 1.5 : .32) }
+  })
+  // core
+  for (let i = 0; i < 170; i++) { const [x, y, z] = SKIN[i * 30], r = .13 + .05 * S(5 * x + t * 2.1) + .04 * S(6 * y - t * 1.7); put(x * r, y * r, z * r, .4) }
+  // rings: arcs with gaps, each on its own tilt and speed
+  for (const [R, tilt, speed, from, len, gap] of [[1.0, .1, .5, 0, 4.4, 0], [1.02, -.75, -.36, 1, 2.6, 3], [1.0, 1.3, .3, 3, .9, 2]])
+    for (let i = 0; i < len * 44; i++) { if (gap && i % (gap * 2) >= gap) continue; const a = from + i / 44 + t * speed, x = C(a) * R, q = S(a) * R; put(x, q * S(tilt), q * C(tilt), .34, false) }
+  // now and then a few rows slip sideways, like a weak signal
+  const beat = Math.floor(t * 9), slip = !still.matches && S(beat * 12.9898) > .965 ? 1 + beat % 2 : 0, at = beat * 7 % (ROWS - 5)
+  const draw = (cells, hide) => Array.from({ length: ROWS }, (_, r) => {
+    let line = ""
+    for (let c = 0; c < COLS; c++) { const k = r * COLS + c, v = cells[k]; line += hide && near[k] > .12 ? " " : v < .12 ? " " : marks[Math.min(6, 1 + Math.floor(v * 2.8))] }
+    return slip && r >= at && r < at + 4 ? " ".repeat(slip) + line.slice(0, -slip) : line
+  }).join("\n")
+  orb.children[0].textContent = draw(far, true); orb.children[1].textContent = draw(near)
+}
+setInterval(flow, 70)
+// a title fills in from the left: a dot, then heavier and heavier marks, then the letter
+function settle(e, wait = 0, steps = 22) {
+  if (still.matches || !e) return
+  const real = [...e.textContent], marks = ".:=+*#", pace = Math.min(1, steps / real.length)
+  const at = real.map((_, i) => wait + i * pace + Math.random() * 5)
+  let n = 0
+  clearInterval(e.fx)
+  const draw = () => {
+    let busy = false
+    const t = real.map((c, i) => { if (c === " " || document.hidden || n >= at[i] + marks.length) return c; busy = true; return marks[Math.max(0, Math.floor(n - at[i]))] }).join("")
+    if (busy) e.dataset.fx = t; else { clearInterval(e.fx); delete e.dataset.fx }
+    n++
+  }
+  draw(); e.fx = setInterval(draw, 35)
+}
+// n of max blocks, the last one lit
+const gauge = (n, max) => el("span", { className: "g", ariaHidden: "true" }, ...Array.from({ length: max }, (_, i) => { const c = el("i", { className: i < n ? "on" + (i === n - 1 ? " end" : "") : "" }); c.style.setProperty("--n", i); return c }))
+
+// ---- light and dark
+function paint() {
+  const dark = root.dataset.theme === "dark"
+  document.querySelectorAll(".theme").forEach(b => b.setAttribute("aria-checked", dark))
+  try { $("frame").contentDocument.documentElement.toggleAttribute("data-box-dark", dark) } catch (e) {}
+}
+document.querySelectorAll(".theme").forEach(b => b.onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"
+  try { localStorage.boxTheme = root.dataset.theme } catch (e) {}
+  paint()
+})
+
+// ---- what is in the box
+async function load() {
+  const got = await (await fetch("/api/library")).json()
+  books = got.books; ai = got.ai
+  $("ask").disabled = !ai
+  $("ai").textContent = ai ? "" : "Ask needs an ML model running on this computer. Search works without it."
+  $("state").replaceChildren(...[books.length + " books", books.reduce((n, b) => n + b.articles, 0).toLocaleString("en") + " pages"].map(t => el("span", { textContent: t })), el("span", { textContent: ai ? "ML ready" : "No ML, search only" }))
+  const have = Object.keys(TOPICS).filter(t => books.some(b => b.topic === t))
+  $("filters").replaceChildren(...["", ...have].map(t => {
+    const n = t ? books.filter(b => b.topic === t).length : books.length
+    const b = el("button", { className: "topic", type: "button" }, el("span", { textContent: t ? TOPICS[t] : "Everything" }), art(t), el("span", { textContent: n + (n === 1 ? " book" : " books") }))
+    b.dataset.topic = t
+    b.onclick = () => { topic = t; press(); const r = route(); if (r.kind === "search") go("search", { q: r.q, t }) ; else if (r.kind === "home") home() }
+    b.onpointerenter = b.onfocus = () => big(t); b.onpointerleave = b.onblur = () => big(topic)
+    return b
+  }))
+  press()
+}
+const press = () => { $("filters").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.topic === topic)); big(topic) }
+const view = v => { if (v === "home" && (!settled || $("main").classList.contains("short"))) { settled = true; document.fonts.ready.then(() => settle($("title"))) } $("main").classList.toggle("short", v !== "home"); $("out").className = v === "home" ? "" : "dots column" }
+
+function home() {
+  view("home"); document.title = "Rainy Day"
+  const have = Object.keys(TOPICS).filter(t => (!topic || t === topic) && books.some(b => b.topic === t))
+  const shelf = el("section", { className: "dots" }, el("p", { className: "note", textContent: "Pages in each book. Every block means four times more." }),
+    el("div", { className: "shelf" + (topic ? " one" : "") }, ...have.map(t => el("div", { className: "group" }, ...(topic ? [] : [el("h2", { textContent: TOPICS[t] })]), ...books.filter(b => b.topic === t).map(book)))))
+  if (topic) return $("out").replaceChildren(shelf)
+  const rows = (name, alert, items) => el("section", { className: "rows" }, el("h2", { className: alert, textContent: name }), ...Object.entries(items).map(([label, q]) => el("button", { type: "button", textContent: label, onclick: () => go("search", { q }) })))
+  $("out").replaceChildren(el("div", { className: "two split dots" }, rows("Emergency", "alert", URGENT), rows("Getting by", "", EVERYDAY)), shelf)
+}
+function book(b) {
+  const a = el("a", { className: "book", href: "#/read" + b.home, title: b.about }, el("span", { textContent: b.name }), gauge(Math.min(10, Math.max(1, Math.round(Math.log2(b.articles || 1) / 2))), 10), el("span", { className: "count", textContent: b.articles.toLocaleString("en") }))
+  if (topic) a.append(el("span", { className: "about", textContent: b.about }))
+  return a
+}
+
+// ---- searching
+const stem = w => w.toLowerCase().replace(/(ications?|ations?|ying|ings?|iers?|ies|ied|ed|es|s|ly|y|e)$/, m => w.length - m.length >= 3 ? "" : m)
+function marked(text, terms) {
+  const want = new Set(terms.map(stem))
+  return esc(text).replace(/[\p{L}\p{N}]+/gu, (w, i, all) => all[i - 1] === "#" ? w : want.has(stem(w)) ? "<mark>" + w + "</mark>" : w)
+}
+async function search(q, t) {
+  const mine = ++turn
+  view("search"); $("q").value = q; grow(); topic = t || ""; press()
+  document.title = q + " - Rainy Day"
+  $("out").replaceChildren(el("p", { className: "note", textContent: "Searching…" }))
+  let got
+  try { got = await (await fetch("/api/search?" + new URLSearchParams({ q, topic }))).json() } catch (e) { return lost() }
+  if (mine !== turn) return
+  if (got.error || !got.results.length) return $("out").replaceChildren(el("p", { textContent: got.error || "Nothing found. Try fewer or simpler words" + (topic ? ", or look in Everything." : ".") }))
+  $("out").replaceChildren(...got.results.map(r => {
+    const d = el("div", { className: "result" }, el("a", { href: "#/read" + r.link, textContent: r.title }), el("div", { className: "note up", textContent: r.book + (r.page ? " : page " + r.page : "") }))
+    const p = el("p"); p.innerHTML = marked(r.snippet, got.terms); d.append(p); return d
+  }))
+  $("out").querySelectorAll(".result a").forEach((a, i) => { if (i < 8) settle(a, i, 10) })
+}
+const lost = () => $("out").replaceChildren(el("p", { className: "bad", textContent: "The box has stopped. Open it again with the START file on the drive." }))
+
+// ---- asking
+function rich(text, sources) {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\s)\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, ns) => ns.split(",").map(n => { const s = sources.find(x => x.number == n); return s ? `<a class="cite" href="#/read${esc(s.link)}" title="${esc(s.title)}">${+n}</a>` : "" }).join(""))
+  let out = "", list = null
+  const close = () => { if (list) { out += `</${list}>`; list = null } }
+  for (const line of text.split("\n")) {
+    let m
+    if (m = line.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/)) { const k = m[1] ? "ul" : "ol"; if (list !== k) { close(); out += k === "ol" ? `<ol start="${+m[2]}">` : "<ul>"; list = k } out += "<li>" + inline(m[3]) + "</li>" }
+    else if (m = line.match(/^#+\s+(.*)/)) { close(); out += "<h3>" + inline(m[1]) + "</h3>" }
+    else if (line.trim()) { close(); out += "<p>" + inline(line) + "</p>" }
+  }
+  close(); return out
+}
+function showChat() {
+  view("ask")
+  $("out").replaceChildren(...chat.map(c => c.box))
+}
+async function ask(question) {
+  if (stop) stop.abort()
+  const names = ["Choosing words", "Reading the library", "Writing"], stages = el("div", { className: "stages" }), looked = el("p", { className: "note looked", hidden: true })
+  const step = n => stages.replaceChildren(...names.map((t, i) => el("div", { className: "stage" + (i < n ? " done" : i === n ? " now" : "") }, el("span", { textContent: t }), gauge(i < n ? 10 : 0, 10))))
+  step(0)
+  const box = el("section"), status = el("p", { className: "note", hidden: true }), answer = el("div", { className: "answer", hidden: true }), foot = el("div")
+  box.append(el("div", { className: "asked", textContent: question }), stages, looked, status, answer, foot)
+  const history = chat.filter(c => c.text).flatMap(c => [{ role: "user", content: c.question }, { role: "assistant", content: c.text }])
+  const c = { question, text: "", sources: [], box }
+  chat.push(c); showChat(); settle(box.firstChild); $("q").value = ""; grow(); box.scrollIntoView({ block: "start" })
+  const mine = stop = new AbortController()
+  $("ask").textContent = "Stop"
+  const draw = () => { answer.hidden = !c.text; answer.innerHTML = rich(c.text, c.sources) }
+  try {
+    const r = await fetch("/api/ask", { method: "POST", signal: mine.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history, topic }) })
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
+    let rest = ""
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      const lines = (rest + value).split("\n"); rest = lines.pop()
+      for (const line of lines) {
+        const e = JSON.parse(line)
+        if (e.searches) {
+          step(1)
+          looked.append("Looked for ", ...e.searches.flatMap((q, i) => [i ? ", " : "", el("a", { href: "#/search?" + new URLSearchParams({ q }), textContent: q })]))
+        }
+        if (e.sources) { c.sources = e.sources; step(2) }
+        if (e.token) { c.text += e.token; status.hidden = true }
+        if (e.error) { status.hidden = false; status.className = "bad"; status.textContent = e.error }
+      }
+      draw()
+    }
+  } catch (e) {
+    if (e.name === "AbortError") { status.hidden = false; status.textContent = "Stopped." } else { status.hidden = false; status.className = "bad"; status.textContent = "The box has stopped. Open it again with the START file on the drive." }
+  }
+  stages.hidden = true; looked.hidden = !looked.childNodes.length
+  if (stop === mine) { stop = null; $("ask").textContent = "Ask" }
+  const used = c.sources.filter(s => new RegExp("\\[[^\\]]*\\b" + s.number + "\\b[^\\]]*\\]").test(c.text))
+  if (used.length) foot.append(el("ul", { className: "sources" }, ...used.map(s => el("li", {}, el("a", { className: "cite", href: "#/read" + s.link, textContent: s.number }), " ", el("a", { href: "#/read" + s.link, textContent: s.title }), el("span", { className: "note", textContent: "  " + s.book + (s.page ? ", page " + s.page : "") })))))
+  if (c.text) foot.append(el("p", { className: "care alert" }, el("span", { textContent: used.length ? "The ML model can misread a page. Open the source before you act on it, above all for medicine." : "This answer names no source, so don't rely on it." })))
+}
+
+// ---- reading
+let before = "#/"
+function read(link) {
+  $("reader").hidden = false; $("main").hidden = true; document.body.classList.add("reading")
+  const book = books.find(b => link.startsWith(b.home.split("/").slice(0, 3).join("/") + "/"))
+  $("where").textContent = document.title = book ? book.name : "Rainy Day"
+  const f = el("iframe", { id: "frame", title: "Library page", src: link })
+  f.onload = () => {
+    try {
+      const d = f.contentDocument
+      paint()
+      if (d.title) { $("where").textContent = d.title + (book && !d.title.includes(book.name) ? "  ·  " + book.name : ""); document.title = d.title }
+      d.addEventListener("click", e => {
+        const a = e.target.closest && e.target.closest("a[href]")
+        if (!a || !/^https?:/.test(a.href)) return
+        if (new URL(a.href).host !== location.host) { e.preventDefault(); e.stopPropagation(); toast("That link goes to the internet, so it is not in the box.") }
+        else if (a.target && a.target !== "_self") a.target = "_self"
+      }, true)
+    } catch (e) {}
+  }
+  $("frame").replaceWith(f)
+}
+let toasting
+function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toasting); toasting = setTimeout(() => $("toast").hidden = true, 3500) }
+$("back").onclick = () => { location.hash = before }
+
+// ---- moving around
+function route() {
+  const h = location.hash.slice(1)
+  if (h.startsWith("/read/")) return { kind: "read", link: h.slice(5) }
+  if (h.startsWith("/search?")) { const p = new URLSearchParams(h.slice(8)); return { kind: "search", q: p.get("q") || "", t: p.get("t") || "" } }
+  return { kind: h === "/ask" && chat.length ? "ask" : "home" }
+}
+const go = (kind, p) => { const h = "#/" + kind + (p ? "?" + new URLSearchParams(p) : ""); if (location.hash === h) show(); else location.hash = h }
+let shown = "", scroll = 0
+function show() {
+  const r = route()
+  if (r.kind === "read") { if (!$("main").hidden) scroll = scrollY; return read(r.link) }
+  const back = !$("reader").hidden && shown === location.hash
+  $("reader").hidden = true; $("main").hidden = false; document.body.classList.remove("reading"); $("frame").removeAttribute("src")
+  before = location.hash || "#/"
+  if (back) return scrollTo(0, scroll)
+  shown = location.hash; scrollTo(0, 0)
+  if (r.kind === "search") search(r.q, r.t)
+  else if (r.kind === "ask") { document.title = "Ask - Rainy Day"; showChat() }
+  else { turn++; home() }
+}
+addEventListener("hashchange", show)
+$("home").onclick = () => { if (stop) stop.abort(); chat = []; topic = ""; press(); $("q").value = ""; grow(); go("") }
+const grow = () => { const q = $("q"); q.style.height = "auto"; q.style.height = q.scrollHeight + "px"; q.style.overflowY = q.scrollHeight > q.clientHeight + 2 ? "auto" : "hidden" }
+$("q").oninput = grow
+$("q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit() } }
+$("form").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q) go("search", { q, t: topic }) }
+$("ask").onclick = () => {
+  if (stop) return stop.abort()
+  const q = $("q").value.trim()
+  if (!q) return $("q").focus()
+  const start = ask(q); shown = "#/ask"; before = "#/ask"
+  if (location.hash !== "#/ask") history.pushState(null, "", "#/ask")
+  return start
+}
+// scan lines sit on whole screen dots, whatever the display's zoom, so they never turn into stripes
+const lines = () => { const d = devicePixelRatio || 1, on = Math.max(1, Math.round(d)); root.style.setProperty("--on", on / d + "px"); const n = Math.max(3, Math.round(3 * d)); root.style.setProperty("--every", n / d + "px"); root.style.setProperty("--dots", n) }
+addEventListener("resize", lines); lines()
+paint(); load().then(show, lost)
+</script>
+</body>
+</html>

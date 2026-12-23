@@ -1,0 +1,21 @@
+# made by build.cmd
+/build/
+/dist/
+__pycache__/
+
+# its own Python, see README
+/tools/python/
+
+# books and what is made from them: too big, and other people's work
+*.zim
+*.zim.part
+*.idx
+*.idx.tmp
+*.sqlite
+/library/
+/data/
+/morocco/sources/
+/morocco/pages.json
+
+# one-time helper
+/morocco/awake.py

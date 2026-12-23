@@ -1,0 +1,35 @@
+/* Added to every library page so it is easier on the eyes and matches the box. Titles use the box's letters; long text stays in a plain font. */
+@font-face { font-family: Box; src: url(/app/box.ttf) } @font-face { font-family: Box; font-weight: 700; src: url(/app/box-bold.ttf) }
+html { background: #c6baab !important; }
+body { background-color: #c6baab !important; color: #1a1310; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+:is(h1, h2, h3, h4) { font-family: Box, Consolas, monospace !important; }
+
+/* wikis: comfortable column, size and line spacing */
+html[data-box=wiki] body { max-width: 50rem; margin: 0 auto !important; padding: 1.8rem 1.5rem 5rem !important; font: 17px/1.65 "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
+html[data-box=wiki] :is(#content, .mw-body, #mw-content-text, .mw-parser-output, .mw-page-container, .mw-page-container-inner, .mw-content-container) { background: transparent !important; border: 0 !important; margin: 0 !important; padding: 0 !important; max-width: none !important; font-size: inherit !important; line-height: inherit !important; color: inherit; }
+html[data-box=wiki] :is(h1, h2, h3, h4) { font-weight: 400 !important; line-height: 1.3 !important; color: #1a1310 !important; border: 0 !important; }
+html[data-box=wiki] h1 { font-size: 2.1rem !important; margin-bottom: 1rem !important; }
+html[data-box=wiki] h2 { font-size: 1.4rem !important; margin-top: 2.2rem !important; padding-top: 1.3rem !important; background: radial-gradient(circle, #1a1310 1.35px, transparent 1.75px) 0 0 / 12px 3px repeat-x !important; }
+html[data-box=wiki] h3 { font-size: 1.15rem !important; }
+html[data-box=wiki] img { max-width: 100%; height: auto; }
+html[data-box=wiki] :is(.infobox, .thumbinner, .navbox, .template-databox, table.wikitable) { background: #bbae9e !important; border: 1px solid #6d6154 !important; border-radius: 0; font-size: .88rem; line-height: 1.45; }
+html[data-box=wiki] .thumbinner { padding: 6px !important; }
+html[data-box=wiki] :is(table.wikitable, .infobox) :is(th, td) { border-color: #8d8071 !important; padding: .3rem .5rem; }
+html[data-box=wiki] :is(.template-databox *, figure, figcaption) { background-color: transparent !important; border-color: #8d8071 !important; border-radius: 0 !important; }
+html[data-box=wiki] :is(.reflist, .references) { font-size: .87rem; }
+
+/* question and answer sites: just the question and the answers */
+html[data-box=answers] body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; font-size: 16px; line-height: 1.6; padding-top: 0 !important; }
+html[data-box=answers] :is(.s-topbar, .site-header, #left-sidebar, .left-sidebar) { display: none !important; }
+html[data-box=answers] #content { border: 0 !important; margin: 0 auto !important; background: transparent !important; }
+html[data-box=answers] :is(h1, h2, h1 *, h2 *, .fs-headline1, .fs-headline1 *) { color: #1a1310 !important; font: 400 1.5rem/1.3 Box, Consolas, monospace !important; text-decoration: none !important; }
+html[data-box=answers] :is(.post-tag, .s-tag, .user-info, .post-signature, .owner, .s-user-card, blockquote, pre, code) { background-color: rgb(70 55 40 / .1) !important; border-radius: 0 !important; }
+
+html:is([data-box=wiki], [data-box=answers]) a { color: #1a1310 !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: .18em; }
+html:is([data-box=wiki], [data-box=answers]) a:hover { background: #1a1310 !important; color: #c6baab !important; }
+
+/* dark: turn the whole page around, then turn pictures back. Colours here are written "inside out". */
+html[data-box-dark] { filter: invert(.95) hue-rotate(180deg); background: #fff !important; min-height: 100%; scrollbar-color: #5a5d63 #fff; }
+html[data-box-dark] body { background-color: #fff !important; }
+html[data-box-dark] :is(.infobox, .thumbinner, .navbox, .template-databox, table.wikitable) { background: #f0f0f0 !important; }
+html[data-box-dark] :is(img, video, picture > source, iframe, [style*="background-image"]) { filter: invert(1) hue-rotate(180deg); }

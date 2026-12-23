@@ -1,0 +1,30 @@
+RAINY DAY
+An offline library: medicine, water, food, growing, building, repair, survival and Wikipedia.
+
+
+ON A WINDOWS PC (Windows 10 or 11, 64-bit)
+1. Plug in the drive.
+2. Open this folder and double-click START.
+   Nothing is installed, and no internet is needed.
+3. The page opens in your browser. If it does not, type the address shown in the black window.
+4. When you are finished, close the black window, then unplug the drive.
+
+If Windows shows a blue "Windows protected your PC" box: More info > Run anyway.
+Some work and school PCs do not allow programs from a USB drive.
+
+
+SEARCH AND ASK
+Search works on every PC.
+Ask needs an ML program running on the same PC. LM Studio works, with its local server on.
+The ML model can be wrong. Open the source it names before acting on it, above all for medicine.
+
+
+MAC, LINUX, ANDROID
+START does not work there. The "library" folder holds standard .zim files, which the free
+Kiwix app (kiwix.org) can open. Install Kiwix while you still have internet.
+
+
+GOOD TO KNOW
+- "Finish downloading" gets any library file that is still missing. It needs the internet.
+- To add more books, put other .zim files from library.kiwix.org in the "library" folder.
+- Drives fail. Keep a copy of this whole folder on a second one.
