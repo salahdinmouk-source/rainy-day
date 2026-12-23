@@ -29,3 +29,6 @@ Check a finished copy, also on another PC: `"Rainy Day.exe" --check report.txt`.
 `morocco\` makes `morocco_en_2026-12.zim`. `fetch.py` gets the sources (33 open papers from PubMed Central, French Wikipedia pages), `plants.py` reads the plant tables, `facts.py` holds names and warnings, `doses.py` the European Medicines Agency amounts, `guides.py` the pages written by hand (emergency numbers, scorpion, snake, poisoning, how to prepare plants), `build.py <output.zim>` puts it together. Then copy it to `library\` and run `tools\make_words.py`.
 Every plant that can poison must be in `DANGER`: its page leaves out how it is prepared, and it stays off the food and problem lists.
 Test: `tests\test_search.py -v --morocco`.
+
+## Licence
+Free for anyone to use, change and share: MIT, see `LICENSE`. This covers the code in this repository. The parts it is built with keep their own licences (libzim: GPL, PyMuPDF: AGPL, Qt for Python: LGPL), so anyone who passes on a built copy has to follow those too. The books belong to their authors.
